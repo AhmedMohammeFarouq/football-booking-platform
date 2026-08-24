@@ -1,0 +1,533 @@
+# GoKick — Football Fields Booking Platform
+
+## 1. Project Overview
+
+**GoKick** is a football fields booking platform that allows customers to search for available football fields, view field details, check available time slots, and make bookings.
+
+The platform also allows field owners to add and manage their football fields and manage customer bookings.
+
+An administrator can manage users, fields, bookings, and reviews.
+
+---
+
+## 2. Problem Statement
+
+Finding and booking a suitable football field can be difficult because customers may need to contact different field owners to know the available times, prices, and locations.
+
+The proposed platform provides a centralized system where customers can easily find available fields and make bookings, while field owners can manage their fields and bookings through the same system.
+
+---
+
+## 3. Project Objectives
+
+The main objectives of the project are:
+
+* Provide an easy way to find football fields.
+* Allow customers to check field availability.
+* Allow customers to make and cancel bookings.
+* Allow field owners to add and manage their fields.
+* Allow field owners to manage bookings.
+* Provide authentication and authorization.
+* Prevent double booking for the same field and time.
+* Allow customers to rate and review fields.
+* Provide an admin panel for managing the platform.
+
+---
+
+# 4. User Roles
+
+The system will contain three main roles:
+
+## Customer
+
+The customer can:
+
+* Register and login.
+* View available football fields.
+* Search for fields.
+* Filter fields by location, price, and field type.
+* View field details.
+* Check available booking times.
+* Create a booking.
+* View booking history.
+* Cancel a booking.
+* Add a rating and review after completing a booking.
+* Manage personal profile.
+
+## Field Owner
+
+The field owner can:
+
+* Register and login as an owner.
+* Add a football field.
+* Edit field information.
+* Delete a field.
+* View his own fields.
+* View customer bookings.
+* Confirm or reject bookings.
+* Manage field information and availability.
+
+## Admin
+
+The administrator can:
+
+* View users.
+* Manage users.
+* View field owners.
+* View all football fields.
+* Approve or reject fields.
+* Delete fields.
+* View all bookings.
+* Manage inappropriate reviews.
+* View basic platform statistics.
+
+---
+
+# 5. Main Features
+
+## Authentication
+
+* User registration.
+* User login.
+* Password hashing.
+* JWT authentication.
+* Role-based authorization.
+
+## Football Fields
+
+* Create field.
+* View all fields.
+* View field by ID.
+* Update field.
+* Delete field.
+* Search fields.
+* Filter fields.
+
+## Booking
+
+* Create booking.
+* Check field availability.
+* Prevent overlapping bookings.
+* Calculate total booking price.
+* View booking history.
+* Cancel booking.
+* Confirm booking.
+* Reject booking.
+
+## Reviews & Ratings
+
+* Add review.
+* Add rating from 1 to 5.
+* View field reviews.
+* Update review.
+* Delete review.
+* Allow reviews only for eligible/completed bookings.
+
+## Admin Management
+
+* Manage users.
+* Manage fields.
+* Approve/reject fields.
+* Manage bookings.
+* Manage reviews.
+* View platform statistics.
+
+---
+
+# 6. Booking Workflow
+
+The main booking process will be:
+
+```text
+Customer
+   ↓
+Search for Field
+   ↓
+View Field Details
+   ↓
+Select Date & Time
+   ↓
+Check Availability
+   ↓
+Calculate Price
+   ↓
+Create Booking
+   ↓
+Pending
+   ↓
+Owner Confirms / Rejects
+   ↓
+Confirmed / Rejected
+```
+
+The system must prevent two bookings from overlapping for the same field, date, and time.
+
+---
+
+# 7. Database Design
+
+The project will use MongoDB with the following main collections:
+
+```text
+football_booking
+│
+├── users
+├── fields
+├── bookings
+└── reviews
+```
+
+## Users
+
+```text
+name
+email
+password
+phone
+role
+createdAt
+updatedAt
+```
+
+Roles:
+
+```text
+customer
+owner
+admin
+```
+
+## Fields
+
+```text
+name
+description
+location
+pricePerHour
+fieldType
+capacity
+ownerId
+isApproved
+createdAt
+updatedAt
+```
+
+## Bookings
+
+```text
+userId
+fieldId
+date
+startTime
+endTime
+totalPrice
+status
+createdAt
+updatedAt
+```
+
+Booking status:
+
+```text
+pending
+confirmed
+rejected
+cancelled
+completed
+```
+
+## Reviews
+
+```text
+userId
+fieldId
+bookingId
+rating
+comment
+createdAt
+updatedAt
+```
+
+---
+
+# 8. Database Relationships
+
+The main relationships are:
+
+```text
+User
+ │
+ ├── Field.ownerId
+ │
+ ├── Booking.userId
+ │
+ └── Review.userId
+
+Field
+ │
+ ├── Booking.fieldId
+ │
+ └── Review.fieldId
+
+Booking
+ │
+ └── Review.bookingId
+```
+
+These relationships will be implemented using MongoDB ObjectId references through Mongoose.
+
+---
+
+# 9. API Structure
+
+## Authentication
+
+```text
+POST /api/auth/register
+POST /api/auth/login
+```
+
+## Users
+
+```text
+GET    /api/users/profile
+GET    /api/users/:id
+PUT    /api/users/profile
+DELETE /api/users/:id
+```
+
+## Fields
+
+```text
+POST   /api/fields
+GET    /api/fields
+GET    /api/fields/:id
+PUT    /api/fields/:id
+DELETE /api/fields/:id
+```
+
+## Bookings
+
+```text
+POST   /api/bookings
+GET    /api/bookings
+GET    /api/bookings/:id
+PUT    /api/bookings/:id
+DELETE /api/bookings/:id
+
+PUT /api/bookings/:id/confirm
+PUT /api/bookings/:id/reject
+```
+
+## Reviews
+
+```text
+POST   /api/reviews
+GET    /api/fields/:id/reviews
+PUT    /api/reviews/:id
+DELETE /api/reviews/:id
+```
+
+## Admin
+
+```text
+GET    /api/admin/users
+DELETE /api/admin/users/:id
+
+GET /api/admin/fields
+PUT /api/admin/fields/:id/approve
+PUT /api/admin/fields/:id/reject
+DELETE /api/admin/fields/:id
+
+GET /api/admin/bookings
+
+GET    /api/admin/reviews
+DELETE /api/admin/reviews/:id
+```
+
+---
+
+# 10. Technology Stack
+
+The backend will be developed using:
+
+* **JavaScript / TypeScript**
+* **Node.js**
+* **Express.js**
+* **MongoDB**
+* **Mongoose**
+* **JWT**
+* **bcrypt**
+* **Git & GitHub**
+* **Postman** for API testing
+
+---
+
+# 11. Backend Architecture
+
+The project will follow a modular architecture:
+
+```text
+src/
+│
+├── config/
+│   └── database.ts
+│
+├── middlewares/
+│   ├── auth.middleware.ts
+│   ├── role.middleware.ts
+│   ├── validation.middleware.ts
+│   └── error.middleware.ts
+│
+├── modules/
+│   ├── auth/
+│   ├── users/
+│   ├── fields/
+│   ├── bookings/
+│   ├── reviews/
+│   └── admin/
+│
+├── utils/
+│
+├── app.ts
+└── server.ts
+```
+
+Each module will contain its own:
+
+```text
+model
+controller
+service
+routes
+validation
+types
+```
+
+This structure keeps the project organized and makes it easier for multiple team members to work simultaneously.
+
+---
+
+# 12. Team Responsibilities
+
+## Team Leader — Member 1
+
+Responsible for:
+
+* Project setup.
+* MongoDB connection.
+* Database design.
+* Authentication.
+* JWT.
+* Global middlewares.
+* Error handling.
+* Project integration.
+* GitHub management.
+* Code review.
+* Final testing.
+
+## Member 2 — Users & Fields
+
+Responsible for:
+
+* User module.
+* User CRUD.
+* Profile management.
+* Field model.
+* Field CRUD.
+* Search.
+* Filtering.
+* Owner field management.
+
+## Member 3 — Bookings
+
+Responsible for:
+
+* Booking model.
+* Booking APIs.
+* Availability checking.
+* Overlapping booking prevention.
+* Price calculation.
+* Booking status.
+* Customer booking management.
+* Owner booking management.
+
+## Member 4 — Reviews & Admin
+
+Responsible for:
+
+* Review model.
+* Reviews and ratings.
+* Review authorization.
+* Admin module.
+* User management.
+* Field approval.
+* Booking management.
+* Review management.
+* Basic statistics.
+
+---
+
+# 13. GitHub Workflow
+
+The team will use GitHub with separate feature branches.
+
+```text
+main
+│
+├── feature/core-auth
+├── feature/users-fields
+├── feature/bookings
+└── feature/reviews-admin
+```
+
+Each team member will work on his own branch.
+
+After completing a feature:
+
+```text
+Feature Branch
+      ↓
+Commit
+      ↓
+Push
+      ↓
+Pull Request
+      ↓
+Code Review
+      ↓
+Merge into main
+```
+
+The `main` branch will contain the stable version of the project.
+
+---
+
+# 14. Expected Final Result
+
+At the end of the project, the platform will provide:
+
+* Secure authentication.
+* Role-based access control.
+* Football field management.
+* Field search and filtering.
+* Real-time database-backed booking management.
+* Double-booking prevention.
+* Booking status management.
+* Reviews and ratings.
+* Admin management.
+* Organized modular backend architecture.
+
+---
+
+# 15. Future Improvements
+
+Possible future features include:
+
+* Online payment.
+* Notifications.
+* Favorite fields.
+* Maps and location services.
+* Advanced statistics.
+* Email/SMS notifications.
+* Mobile application.
