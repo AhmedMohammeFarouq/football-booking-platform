@@ -124,6 +124,6 @@ const fieldSchema = new Schema(
     }
 );
 
-const Field = mongoose.model("Field", fieldSchema);
+const Field = mongoose.models.Field || mongoose.model("Field", fieldSchema);
 
 export default Field;
