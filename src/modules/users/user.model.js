@@ -17,7 +17,7 @@ const userSchema = new Schema(
             lowercase: true,
             trim: true,
             match: [
-                /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                /^\S+@\S+\.\S+$/,
                 "Please enter a valid email"
             ]
         },
