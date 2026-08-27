@@ -39,8 +39,7 @@ export const forgotPasswordController = async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      message: "Password reset token generated",
-      resetToken
+      message: "If this email exists, a reset link has been sent"
     });
 
   } catch (error) {

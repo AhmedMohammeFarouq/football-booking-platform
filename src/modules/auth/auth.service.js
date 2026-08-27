@@ -2,7 +2,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import User from "../users/user.model.js";
-
+import { sendEmail } from "../../services/email.service.js";
 export const registerUser = async (data) => {
 
   const { name, email, password, phone, role } = data;
@@ -25,6 +25,23 @@ export const registerUser = async (data) => {
     phone,
     role
   });
+
+  // sand massage
+
+  await sendEmail({
+    to: user.email,
+    subject: "Welcome to Football Booking Platform",
+    text: `Hello ${user.name},
+
+Welcome to Football Booking Platform.
+
+Your account has been created successfully.
+
+Your role: ${user.role}
+
+Thank you for joining us.`
+  });
+
 
   return {
     id: user._id,
@@ -101,7 +118,24 @@ export const forgotPassword = async (email) => {
 
   await user.save();
 
-  return resetToken;
+  await sendEmail({
+    to: user.email,
+    subject: "Reset Your Password",
+    text: `Hello ${user.name},
+
+You requested to reset your password.
+
+Your reset token is:
+
+${resetToken}
+
+This token will expire in 15 minutes.
+
+If you did not request this, please ignore this email.`
+  });
+
+  // return resetToken;
+  return true;
 };
 export const resetPassword = async (resetToken, newPassword) => {
   const user = await User.findOne({
