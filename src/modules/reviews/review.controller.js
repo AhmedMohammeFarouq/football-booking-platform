@@ -1,8 +1,69 @@
-import {Router} from "express";
+// import {Router} from "express";
 
-import * as reviewService from "./review.service.js";
-const router = Router();
+// import * as reviewService from "./review.service.js";
+// const router = Router();
 
-router.get("/test", reviewService.test);
+// router.get("/test", reviewService.test);
 
-export default router;
+// export default router;
+
+const reviewService = require('./review.service');
+const { validateCreateReview, validateUpdateReview } = require('./review.validation');
+
+class ReviewController {
+  async createReview(req, res) {
+    try {
+      const validation = validateCreateReview(req.body);
+      if (!validation.isValid) {
+        return res.status(400).json({ errors: validation.errors });
+      }
+
+      const userId = req.user.id || req.user._id;
+      const review = await reviewService.createReview(userId, req.body);
+      return res.status(201).json({ success: true, data: review });
+    } catch (error) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+  }
+
+  async getFieldReviews(req, res) {
+    try {
+      const { id: fieldId } = req.params;
+      const reviews = await reviewService.getFieldReviews(fieldId);
+      return res.status(200).json({ success: true, data: reviews });
+    } catch (error) {
+      return res.status(500).json({ success: false, message: error.message });
+    }
+  }
+
+  async updateReview(req, res) {
+    try {
+      const validation = validateUpdateReview(req.body);
+      if (!validation.isValid) {
+        return res.status(400).json({ errors: validation.errors });
+      }
+
+      const { id: reviewId } = req.params;
+      const userId = req.user.id || req.user._id;
+
+      const review = await reviewService.updateReview(reviewId, userId, req.body);
+      return res.status(200).json({ success: true, data: review });
+    } catch (error) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+  }
+
+  async deleteReview(req, res) {
+    try {
+      const { id: reviewId } = req.params;
+      const userId = req.user.id || req.user._id;
+
+      const result = await reviewService.deleteReview(reviewId, userId);
+      return res.status(200).json({ success: true, message: result.message });
+    } catch (error) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+  }
+}
+
+module.exports = new ReviewController();
