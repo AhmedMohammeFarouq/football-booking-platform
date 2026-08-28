@@ -1,7 +1,7 @@
 import connectDB from "./config/database.js";
 import userRouter from "./modules/users/user.controller.js";
 import fieldRouter from "./modules/fields/field.controller.js";
-import bookingRouter from "./modules/bookings/booking.controller.js";
+import bookingRouter from "./modules/bookings/booking.routes.js";
 import reviewRouter from "./modules/reviews/review.controller.js";
 
 export const Bootstrap = async (app, express) => {

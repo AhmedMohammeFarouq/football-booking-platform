@@ -62,7 +62,8 @@ const bookingSchema = new Schema(
                 "pending",
                 "confirmed",
                 "cancelled",
-                "completed"
+                "completed",
+                "rejected",
             ],
             default: "pending"
         },
