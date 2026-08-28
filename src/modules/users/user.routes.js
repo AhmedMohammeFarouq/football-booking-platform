@@ -5,6 +5,7 @@ import allowRoles from "../../middlewares/role.middleware.js";
 import * as userController from "./user.controller.js";
 import { validate } from "../../middlewares/validation.middleware.js";
 import { userIdValidation, updateProfileValidation } from "./user.validation.js";
+import upload from "../../middlewares/upload.middleware.js";
 const router = express.Router();
 
 router.get(
@@ -45,6 +46,7 @@ router.get(
 router.put(
     "/profile",
     authMiddleware,
+    upload.single("image"),
     validate(updateProfileValidation),
     userController.updateProfileController
 );
@@ -56,10 +58,10 @@ router.get(
     userController.getUserByIdController
 );
 router.delete(
-  "/:id",
-  authMiddleware,
-  validate(userIdValidation, "params"),
-  userController.deleteUserController
+    "/:id",
+    authMiddleware,
+    validate(userIdValidation, "params"),
+    userController.deleteUserController
 );
 export default router;
 

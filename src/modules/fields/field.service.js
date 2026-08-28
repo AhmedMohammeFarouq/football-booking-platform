@@ -1,9 +1,30 @@
 import Field from "./field.model.js";
 
-export const createField = async (userId, data) => {
+import uploadToCloudinary from "../../utils/uploadToCloudinary.js";
+
+export const createField = async (userId, data, files) => {
+
+  const imageUrls = [];
+
+  if (files && files.length > 0) {
+
+    for (const file of files) {
+
+      const result = await uploadToCloudinary(
+        file.buffer,
+        "football-booking/fields"
+      );
+
+      imageUrls.push(result.secure_url);
+    }
+  }
+
   const field = await Field.create({
+    owner: userId,
+
     ...data,
-    owner: userId
+
+    images: imageUrls
   });
 
   return field;

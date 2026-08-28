@@ -1,10 +1,10 @@
 import * as fieldService from "./field.service.js";
-
 export const createFieldController = async (req, res, next) => {
     try {
         const field = await fieldService.createField(
             req.user._id,
-            req.body
+            req.body,
+            req.files
         );
 
         res.status(201).json({
@@ -12,10 +12,12 @@ export const createFieldController = async (req, res, next) => {
             message: "Field created successfully",
             data: field
         });
+
     } catch (error) {
         next(error);
     }
 };
+
 export const getAllFieldsController = async (req, res, next) => {
     try {
         const fields = await fieldService.getAllFields();

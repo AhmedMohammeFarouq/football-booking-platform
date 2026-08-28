@@ -5,6 +5,11 @@ import bookingRouter from "./modules/bookings/booking.controller.js";
 import reviewRouter from "./modules/reviews/review.controller.js";
 import authRouter from "./modules/auth/auth.routes.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
+
+import upload from "./middlewares/upload.middleware.js";
+import uploadToCloudinary from "./utils/uploadToCloudinary.js";
+
+
 export const Bootstrap = async (app, express) => {
   app.use(express.json());
   await connectDB();

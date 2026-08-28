@@ -1,5 +1,5 @@
 import User from "./user.model.js";
-
+import uploadToCloudinary from "../../utils/uploadToCloudinary.js";
 export const getProfile = async (userId) => {
   const user = await User.findById(userId).select(
     "-password -resetPasswordToken -resetPasswordExpires"
@@ -28,7 +28,7 @@ export const getUserById = async (userId) => {
   return user;
 };
 
-export const updateProfile = async (userId, data) => {
+export const updateProfile = async (userId, data, file) => {
   const allowedData = {};
 
   if (data.name !== undefined) {
@@ -39,8 +39,15 @@ export const updateProfile = async (userId, data) => {
     allowedData.phone = data.phone;
   }
 
-  if (data.profileImage !== undefined) {
-    allowedData.profileImage = data.profileImage;
+  // Upload profile image if provided
+  if (file) {
+
+    const result = await uploadToCloudinary(
+      file.buffer,
+      "football-booking/users"
+    );
+
+    allowedData.profileImage = result.secure_url;
   }
 
   const user = await User.findByIdAndUpdate(
