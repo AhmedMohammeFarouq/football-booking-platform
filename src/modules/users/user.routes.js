@@ -2,7 +2,9 @@ import express from "express";
 
 import authMiddleware from "../../middlewares/auth.middleware.js";
 import allowRoles from "../../middlewares/role.middleware.js";
-
+import * as userController from "./user.controller.js";
+import { validate } from "../../middlewares/validation.middleware.js";
+import { userIdValidation, updateProfileValidation } from "./user.validation.js";
 const router = express.Router();
 
 router.get(
@@ -34,5 +36,30 @@ router.get(
         });
     }
 );
+router.get(
+    "/profile",
+    authMiddleware,
+    userController.getProfileController
+);
 
+router.put(
+    "/profile",
+    authMiddleware,
+    validate(updateProfileValidation),
+    userController.updateProfileController
+);
+
+router.get(
+    "/:id",
+    authMiddleware,
+    validate(userIdValidation, "params"),
+    userController.getUserByIdController
+);
+router.delete(
+  "/:id",
+  authMiddleware,
+  validate(userIdValidation, "params"),
+  userController.deleteUserController
+);
 export default router;
+
