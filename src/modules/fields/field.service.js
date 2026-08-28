@@ -50,57 +50,6 @@ export const getFieldById = async (fieldId) => {
 
   return field;
 };
-// export const updateField = async (fieldId, userId, data) => {
-//   const field = await Field.findOne({
-//     _id: fieldId,
-//     owner: userId
-//   });
-
-//   if (!field) {
-//     const error = new Error("Field not found or you are not the owner");
-//     error.statusCode = 404;
-//     throw error;
-//   }
-
-//   const updatedField = await Field.findByIdAndUpdate(
-//     fieldId,
-//     data,
-//     {
-//       new: true,
-//       runValidators: true
-//     }
-//   ).populate("owner", "name email phone");
-
-//   return updatedField;
-// };
-// export const updateField = async (fieldId, userId, data, files) => {
-
-//   const field = await Field.findOne({
-//     _id: fieldId,
-//     owner: userId
-
-//   });
-
-//   if (!field) {
-//     const error = new Error(
-//       "Field not found or you are not the owner"
-//     );
-
-//     error.statusCode = 404;
-//     throw error;
-//   }
-
-//   const updatedField = await Field.findByIdAndUpdate(
-//     fieldId,
-//     data,
-//     {
-//       new: true,
-//       runValidators: true
-//     }
-//   ).populate("owner", "name email phone");
-
-//   return updatedField;
-// };
 
 export const updateField = async (fieldId, userId, data, files) => {
 

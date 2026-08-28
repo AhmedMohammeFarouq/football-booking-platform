@@ -43,23 +43,6 @@ export const getFieldByIdController = async (req, res, next) => {
     }
 };
 
-// export const updateFieldController = async (req, res, next) => {
-//     try {
-//         const field = await fieldService.updateField(
-//             req.params.id,
-//             req.user._id,
-//             req.body
-//         );
-
-//         res.status(200).json({
-//             success: true,
-//             message: "Field updated successfully",
-//             data: field
-//         });
-//     } catch (error) {
-//         next(error);
-//     }
-// };
 export const updateFieldController = async (req, res, next) => {
     try {
 
