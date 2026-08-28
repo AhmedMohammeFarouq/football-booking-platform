@@ -7,11 +7,11 @@
 
 // export default router;
 
-const reviewService = require('./review.service');
-const { validateCreateReview, validateUpdateReview } = require('./review.validation');
+import reviewService from './review.service.js';
+import { validateCreateReview, validateUpdateReview } from './review.validation.js';
 
 class ReviewController {
-  async createReview(req, res) {
+  createReview = async (req, res) => {
     try {
       const validation = validateCreateReview(req.body);
       if (!validation.isValid) {
@@ -24,9 +24,9 @@ class ReviewController {
     } catch (error) {
       return res.status(400).json({ success: false, message: error.message });
     }
-  }
+  };
 
-  async getFieldReviews(req, res) {
+  getFieldReviews = async (req, res) => {
     try {
       const { id: fieldId } = req.params;
       const reviews = await reviewService.getFieldReviews(fieldId);
@@ -34,9 +34,9 @@ class ReviewController {
     } catch (error) {
       return res.status(500).json({ success: false, message: error.message });
     }
-  }
+  };
 
-  async updateReview(req, res) {
+  updateReview = async (req, res) => {
     try {
       const validation = validateUpdateReview(req.body);
       if (!validation.isValid) {
@@ -51,9 +51,9 @@ class ReviewController {
     } catch (error) {
       return res.status(400).json({ success: false, message: error.message });
     }
-  }
+  };
 
-  async deleteReview(req, res) {
+  deleteReview = async (req, res) => {
     try {
       const { id: reviewId } = req.params;
       const userId = req.user.id || req.user._id;
@@ -63,7 +63,7 @@ class ReviewController {
     } catch (error) {
       return res.status(400).json({ success: false, message: error.message });
     }
-  }
+  };
 }
 
-module.exports = new ReviewController();
+export default new ReviewController();

@@ -1,13 +1,12 @@
 // export const test = (req, res) => {
 //   res.json({ message: "Review API is running" });
 // };
-const User = require('../users/user.model');    
-const Field = require('../fields/field.model');
-const Booking = require('../bookings/booking.model');
-const Review = require('../reviews/review.model');
+import User from '../users/user.model.js';
+import Field from '../fields/field.model.js';
+import Booking from '../bookings/booking.model.js';
+import Review from '../reviews/review.model.js';
 
 class AdminService {
-  // 1. User Management
   async getAllUsers() {
     return await User.find().select('-password').sort({ createdAt: -1 });
   }
@@ -18,7 +17,6 @@ class AdminService {
     return { message: 'User deleted successfully' };
   }
 
-  // 2. Field Management
   async getAllFields() {
     return await Field.find().populate('ownerId', 'name email').sort({ createdAt: -1 });
   }
@@ -49,7 +47,6 @@ class AdminService {
     return { message: 'Field deleted successfully' };
   }
 
-  // 3. Booking Management
   async getAllBookings() {
     return await Booking.find()
       .populate('userId', 'name email')
@@ -57,7 +54,6 @@ class AdminService {
       .sort({ createdAt: -1 });
   }
 
-  // 4. Review Management
   async getAllReviews() {
     return await Review.find()
       .populate('userId', 'name email')
@@ -71,7 +67,6 @@ class AdminService {
     return { message: 'Review deleted successfully by Admin' };
   }
 
-  // 5. Statistics (Optional Feature)
   async getStatistics() {
     const totalUsers = await User.countDocuments({ role: 'user' });
     const totalOwners = await User.countDocuments({ role: 'owner' });
@@ -91,4 +86,4 @@ class AdminService {
   }
 }
 
-module.exports = new AdminService();
+export default new AdminService();

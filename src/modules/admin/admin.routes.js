@@ -1,32 +1,31 @@
-const express = require('express');
-const router = express.Router();
-const adminController = require('./admin.controller');
+import { Router } from 'express';
+import adminController from './admin.controller.js';
+import authMiddleware from '../../middlewares/auth.middleware.js';
+import roleMiddleware from '../../middlewares/role.middleware.js';
 
-
-const authMiddleware = require('../../middlewares/auth.middleware');
-const roleMiddleware = require('../../middlewares/role.middleware');
+const router = Router();
 
 
 router.use(authMiddleware, roleMiddleware('admin'));
 
-// Users Management
+
 router.get('/users', adminController.getUsers);
 router.delete('/users/:id', adminController.deleteUser);
 
-// Fields Management
+
 router.get('/fields', adminController.getFields);
 router.put('/fields/:id/approve', adminController.approveField);
 router.put('/fields/:id/reject', adminController.rejectField);
 router.delete('/fields/:id', adminController.deleteField);
 
-// Bookings Management
+
 router.get('/bookings', adminController.getBookings);
 
-// Reviews Management
+
 router.get('/reviews', adminController.getReviews);
 router.delete('/reviews/:id', adminController.deleteReview);
 
-// Statistics
+
 router.get('/statistics', adminController.getStatistics);
 
-module.exports = router;
+export default router;
