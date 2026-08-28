@@ -1,3 +1,123 @@
-export const test = (req, res) => {
-  res.json({ message: "Review API is running" });
+import Field from "./field.model.js";
+
+export const createField = async (userId, data) => {
+  const field = await Field.create({
+    ...data,
+    owner: userId
+  });
+
+  return field;
+};
+
+export const getAllFields = async () => {
+  const fields = await Field.find({
+    status: "active"
+  }).populate("owner", "name email phone");
+
+  return fields;
+};
+export const getFieldById = async (fieldId) => {
+  const field = await Field.findOne({
+    _id: fieldId,
+    status: "active"
+  }).populate("owner", "name email phone");
+
+  if (!field) {
+    const error = new Error("Field not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return field;
+};
+export const updateField = async (fieldId, userId, data) => {
+  const field = await Field.findOne({
+    _id: fieldId,
+    owner: userId
+  });
+
+  if (!field) {
+    const error = new Error("Field not found or you are not the owner");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const updatedField = await Field.findByIdAndUpdate(
+    fieldId,
+    data,
+    {
+      new: true,
+      runValidators: true
+    }
+  ).populate("owner", "name email phone");
+
+  return updatedField;
+};
+
+export const deleteField = async (fieldId, userId) => {
+  const field = await Field.findOneAndDelete({
+    _id: fieldId,
+    owner: userId
+  });
+
+  if (!field) {
+    const error = new Error(
+      "Field not found or you are not the owner"
+    );
+
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return field;
+};
+
+export const searchFields = async (search) => {
+  const fields = await Field.find({
+    $or: [
+      {
+        name: {
+          $regex: search,
+          $options: "i"
+        }
+      },
+      {
+        location: {
+          $regex: search,
+          $options: "i"
+        }
+      }
+    ]
+  }).populate("owner", "name email phone");
+
+  return fields;
+};
+export const filterFieldsByFieldType = async (fieldType) => {
+
+  const fields = await Field.find({
+    fieldType: fieldType
+  }).populate("owner", "name email phone");
+
+  return fields;
+};
+export const filterFieldsByPrice = async (minPrice, maxPrice) => {
+  const filter = {};
+
+  if (minPrice !== undefined) {
+    filter.pricePerHour = {
+      $gte: Number(minPrice)
+    };
+  }
+
+  if (maxPrice !== undefined) {
+    filter.pricePerHour = {
+      ...filter.pricePerHour,
+      $lte: Number(maxPrice)
+    };
+  }
+
+  const fields = await Field.find(filter)
+    .populate("owner", "name email phone");
+
+  return fields;
 };

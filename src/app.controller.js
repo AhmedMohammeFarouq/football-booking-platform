@@ -1,6 +1,6 @@
 import connectDB from "./config/database.js";
 import userRouter from "./modules/users/user.routes.js";
-import fieldRouter from "./modules/fields/field.controller.js";
+import fieldRouter from "./modules/fields/field.routes.js";
 import bookingRouter from "./modules/bookings/booking.controller.js";
 import reviewRouter from "./modules/reviews/review.controller.js";
 import authRouter from "./modules/auth/auth.routes.js";
