@@ -1,5 +1,4 @@
 import Field from "./field.model.js";
-
 import uploadToCloudinary from "../../utils/uploadToCloudinary.js";
 
 export const createField = async (userId, data, files) => {
@@ -51,16 +50,106 @@ export const getFieldById = async (fieldId) => {
 
   return field;
 };
-export const updateField = async (fieldId, userId, data) => {
+// export const updateField = async (fieldId, userId, data) => {
+//   const field = await Field.findOne({
+//     _id: fieldId,
+//     owner: userId
+//   });
+
+//   if (!field) {
+//     const error = new Error("Field not found or you are not the owner");
+//     error.statusCode = 404;
+//     throw error;
+//   }
+
+//   const updatedField = await Field.findByIdAndUpdate(
+//     fieldId,
+//     data,
+//     {
+//       new: true,
+//       runValidators: true
+//     }
+//   ).populate("owner", "name email phone");
+
+//   return updatedField;
+// };
+// export const updateField = async (fieldId, userId, data, files) => {
+
+//   const field = await Field.findOne({
+//     _id: fieldId,
+//     owner: userId
+
+//   });
+
+//   if (!field) {
+//     const error = new Error(
+//       "Field not found or you are not the owner"
+//     );
+
+//     error.statusCode = 404;
+//     throw error;
+//   }
+
+//   const updatedField = await Field.findByIdAndUpdate(
+//     fieldId,
+//     data,
+//     {
+//       new: true,
+//       runValidators: true
+//     }
+//   ).populate("owner", "name email phone");
+
+//   return updatedField;
+// };
+
+export const updateField = async (fieldId, userId, data, files) => {
+
   const field = await Field.findOne({
     _id: fieldId,
     owner: userId
   });
 
   if (!field) {
-    const error = new Error("Field not found or you are not the owner");
+    const error = new Error(
+      "Field not found or you are not the owner"
+    );
+
     error.statusCode = 404;
     throw error;
+  }
+
+  // =========================
+  // Upload new images
+  // =========================
+  if (files && files.length > 0) {
+
+    // Check maximum 10 images
+    if (field.images.length + files.length > 10) {
+      const error = new Error(
+        "You can upload maximum 10 images"
+      );
+
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const uploadedImages = [];
+
+    for (const file of files) {
+
+      const result = await uploadToCloudinary(
+        file.buffer,
+        "football-booking/fields"
+      );
+
+      uploadedImages.push(result.secure_url);
+    }
+
+    // Add new images to old images
+    data.images = [
+      ...field.images,
+      ...uploadedImages
+    ];
   }
 
   const updatedField = await Field.findByIdAndUpdate(
@@ -74,7 +163,6 @@ export const updateField = async (fieldId, userId, data) => {
 
   return updatedField;
 };
-
 export const deleteField = async (fieldId, userId) => {
   const field = await Field.findOneAndDelete({
     _id: fieldId,

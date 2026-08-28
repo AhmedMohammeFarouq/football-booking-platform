@@ -51,6 +51,8 @@ router.put(
     "/updateField/:id",
     authMiddleware,
     allowRoles("owner"),
+    upload.array("images", 10),
+    parseFieldData,
     validate(fieldIdValidation, "params"),
     validate(updateFieldValidation),
     fieldController.updateFieldController
